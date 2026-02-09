@@ -1,0 +1,60 @@
+clc;
+clear;
+
+disp('==============================================');
+disp(' SISTEMA DINÁMICO LINEAL: FLUJO DE PACIENTES ');
+disp(' Admisión - Hospitalización - Alta ');
+disp('==============================================');
+
+%% INGRESO DE DATOS
+adm  = input('Ingrese pacientes en Admisión: ');
+hosp = input('Ingrese pacientes en Hospitalización: ');
+alta = input('Ingrese pacientes en Alta: ');
+
+% Vector de estado inicial
+x0 = [adm; hosp; alta];
+
+%% INGRESO DE PORCENTAJES (ENTEROS)
+p_adm_hosp = input('Admisión a Hospitalización (%): ');
+p_adm_alta = input('Admisión a Alta (%): ');
+
+p_hosp_hosp = input('Hospitalización permanece (%): ');
+p_hosp_alta = input('Hospitalización a Alta (%): ');
+p_hosp_adm  = input('Hospitalización a Admisión (%): ');
+
+%% CONVERSIÓN A FACTORES
+p_adm_hosp = p_adm_hosp / 100;
+p_adm_alta = p_adm_alta / 100;
+
+p_hosp_hosp = p_hosp_hosp / 100;
+p_hosp_alta = p_hosp_alta / 100;
+p_hosp_adm  = p_hosp_adm / 100;
+
+%% MATRIZ DE TRANSFORMACIÓN
+T = [0            p_hosp_adm   0
+     p_adm_hosp   p_hosp_hosp  0
+     p_adm_alta   p_hosp_alta  1];
+
+disp(' ');
+disp('Matriz de transformación T:');
+disp(T);
+
+%% SIMULACIÓN
+dias = input('Ingrese número de días: ');
+x = x0;
+
+disp(' ');
+disp('--- EVOLUCIÓN DEL SISTEMA ---');
+
+for d = 1:dias
+    x = T * x;
+    fprintf('Día %d\n', d);
+    fprintf('Admisión: %.0f\n', x(1));
+    fprintf('Hospitalización: %.0f\n', x(2));
+    fprintf('Alta: %.0f\n\n', x(3));
+end
+
+%% AUTOVALORES (ANÁLISIS ALGEBRA LINEAL)
+disp('Autovalores de la matriz T:');
+autovalores = eig(T);
+disp(autovalores);
